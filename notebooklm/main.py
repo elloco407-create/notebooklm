@@ -37,28 +37,23 @@ def main():
     image_to_process = args.input_file
 
     if args.mock:
-        # In mock mode, we can arguably skip image processing if the mock script ignores it.
-        # But let's try to follow the pipeline as much as possible.
-        # If the file exists, we process it. If not, and it's mock, maybe we pass a dummy path?
-        # get_slide_code calls encode_image_to_base64 which reads the file.
-        # So we need a valid file path or PIL image.
-        pass
+        print("Mock mode enabled. Skipping actual image/PDF processing.")
+    else:
+        try:
+            if args.input_file.lower().endswith(".pdf"):
+                print("Converting PDF to images...")
+                images = convert_pdf_to_images(args.input_file)
+                if not images:
+                    print("Error: No images extracted from PDF.")
+                    sys.exit(1)
+                # Use the first page
+                image_to_process = images[0]
+                print("Using first page of PDF.")
 
-    try:
-        if args.input_file.lower().endswith(".pdf"):
-            print("Converting PDF to images...")
-            images = convert_pdf_to_images(args.input_file)
-            if not images:
-                print("Error: No images extracted from PDF.")
-                sys.exit(1)
-            # Use the first page
-            image_to_process = images[0]
-            print("Using first page of PDF.")
-        
-        # If it's not PDF, assume it's an image supported by PIL/OpenAI
-    except Exception as e:
-        print(f"Error processing input file: {e}")
-        sys.exit(1)
+            # If it's not PDF, assume it's an image supported by PIL/OpenAI
+        except Exception as e:
+            print(f"Error processing input file: {e}")
+            sys.exit(1)
 
     # 2. Call VLM (or Mock)
     print("Generating code from VLM...")
