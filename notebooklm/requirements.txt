@@ -1,0 +1,5 @@
+python-pptx
+openai
+pdf2image
+python-dotenv
+pillow
