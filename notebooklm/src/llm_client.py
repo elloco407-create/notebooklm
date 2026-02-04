@@ -9,18 +9,11 @@ def get_slide_code(image_path: str, api_key: str = None, mock: bool = False) -> 
     """
     if mock:
         print("Using Mock Mode...")
-        # Lazy import to avoid circular dependencies or missing file errors during initial setup
         try:
             from .mock_response_script import MOCK_SCRIPT_CONTENT
             return MOCK_SCRIPT_CONTENT
-        except ImportError:
-            # Fallback if the mock script isn't properly set up as a module variable
-            # Try reading the file directly
-            try:
-                with open(os.path.join(os.path.dirname(__file__), 'mock_response_script.py'), 'r') as f:
-                    return f.read()
-            except FileNotFoundError:
-                 return "print('Mock script not found.')"
+        except ImportError as e:
+            raise ImportError(f"Could not import mock script: {e}")
 
     if not api_key:
         raise ValueError("API Key is required for non-mock execution.")

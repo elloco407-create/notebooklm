@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.pptx
+dummy.png
+.pytest_cache/
+.env

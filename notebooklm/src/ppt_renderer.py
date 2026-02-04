@@ -1,8 +1,30 @@
 import re
 import traceback
+import ast
 from pptx import Presentation
 from pptx.util import Inches, Pt, Cm
 from pptx.dml.color import RGBColor
+
+def validate_code_safety(code: str):
+    """
+    Checks if the code contains dangerous imports.
+    """
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return # exec will catch this
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                base_module = alias.name.split('.')[0]
+                if base_module in ['os', 'subprocess', 'sys', 'shutil']:
+                    raise ValueError(f"Unsafe import detected: {alias.name}")
+        elif isinstance(node, ast.ImportFrom):
+            if node.module:
+                base_module = node.module.split('.')[0]
+                if base_module in ['os', 'subprocess', 'sys', 'shutil']:
+                     raise ValueError(f"Unsafe import detected: {node.module}")
 
 def extract_code_block(text: str) -> str:
     """
@@ -25,6 +47,12 @@ def render_pptx(code_str: str, output_file: str):
     # Clean the code
     code = extract_code_block(code_str)
     
+    # Validate
+    try:
+        validate_code_safety(code)
+    except ValueError as e:
+        raise RuntimeError(f"Code validation failed: {e}")
+
     # Prepare execution environment
     # We pass necessary classes to avoid import errors if the LLM forgets them,
     # although the prompt instructs to import them.
