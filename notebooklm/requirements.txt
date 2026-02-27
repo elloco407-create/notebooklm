@@ -3,3 +3,5 @@ openai
 pdf2image
 python-dotenv
 pillow
+pymupdf
+python-pptx
